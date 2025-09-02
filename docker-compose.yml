@@ -1,0 +1,29 @@
+
+services:
+  db:
+    image: postgres:15.2
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: jouster_db
+      POSTGRES_USER: jouster_db
+      POSTGRES_PASSWORD: jouster_db
+    volumes:
+      - jouster_db:/var/lib/postgresql/data
+
+  web:
+    build:
+      context: .
+    env_file:
+      - ./.env
+    depends_on:
+      - db
+    working_dir: /code/
+    volumes:
+      - ./:/code/
+    # restart: always
+    command: bash -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && python manage.py runserver 0.0.0.0:8080"
+    ports:
+      - "8080:8080"
+
+volumes:
+  jouster_db:
